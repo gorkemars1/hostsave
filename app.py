@@ -1,17 +1,3 @@
-File "/opt/render/project/src/app.py", line 3, in <module>
-    import streamlit as st
-ModuleNotFoundError: No module named 'streamlit'
-```[cite: 13]
-
-GitHub'a yüklediğin **`app.py`** dosyasının içinde hâlâ **eski Streamlit kodu** duruyor — yani yeni FastAPI kodu üzerine yapıştırılmamış (ya da eski halini İndirilenler'e kaydetmişsin).
-
-Bilgisayarla hiç uğraşmadan **doğrudan GitHub üzerinden** 15 saniyede düzeltelim:
-
-1. GitHub'da **`gorkemars1/hostsave`** reponu aç ve **`app.py`** dosyasına tıkla.
-2. Sağ üstteki **kalem (Edit this file)** simgesine tıkla.
-3. İçindeki her şeyi **`Ctrl + A`** ile seçip aşağıdaki **FastAPI** kodunu yapıştır:
-
-```python
 import os
 import shutil
 import tempfile
