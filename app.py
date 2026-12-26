@@ -38,12 +38,7 @@ def download_video(req: DownloadRequest):
         "outtmpl": outtmpl,
         "noplaylist": True,
         "quiet": True,
-        "extractor_args": {
-            "youtube": {
-                "player_client": ["android", "ios"]
-            }
-        },
-    }
+        
     if os.path.exists("/etc/secrets/cookies.txt"):
         ydl_opts["cookiefile"] = "/etc/secrets/cookies.txt"
 
