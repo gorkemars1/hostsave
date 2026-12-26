@@ -1,113 +1,90 @@
+File "/opt/render/project/src/app.py", line 3, in <module>
+    import streamlit as st
+ModuleNotFoundError: No module named 'streamlit'
+```[cite: 13]
+
+GitHub'a yüklediğin **`app.py`** dosyasının içinde hâlâ **eski Streamlit kodu** duruyor — yani yeni FastAPI kodu üzerine yapıştırılmamış (ya da eski halini İndirilenler'e kaydetmişsin).
+
+Bilgisayarla hiç uğraşmadan **doğrudan GitHub üzerinden** 15 saniyede düzeltelim:
+
+1. GitHub'da **`gorkemars1/hostsave`** reponu aç ve **`app.py`** dosyasına tıkla.
+2. Sağ üstteki **kalem (Edit this file)** simgesine tıkla.
+3. İçindeki her şeyi **`Ctrl + A`** ile seçip aşağıdaki **FastAPI** kodunu yapıştır:
+
+```python
 import os
-from pathlib import Path
-import streamlit as st
+import shutil
+import tempfile
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from starlette.background import BackgroundTask
+from pydantic import BaseModel
 import yt_dlp
 
-# Sayfa ayarları
-st.set_page_config(
-    page_title="host gorkemars",
-    page_icon="🎬",
-    layout="centered",
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
-st.title("host gorkemars")
-st.caption("YouTube, X (Twitter), Instagram ve desteklenen diğer herkese açık videolar için yerel arayüz.")
 
-# Varsayılan kayıt klasörü (Windows İndirilenler klasörü)
-default_dir = str(Path.home() / "Downloads")
+class DownloadRequest(BaseModel):
+    url: str
+    format: str = "best"
 
-url = st.text_input("Video Linki", placeholder="https://www.youtube.com/watch?v=...")
 
-col1, col2 = st.columns(2)
-with col1:
-    format_choice = st.selectbox(
-        "Format / Kalite",
-        [
-            "MP4 - En İyi Kalite",
-            "MP4 - 1080p",
-            "MP4 - 720p",
-            "MP3 - Sadece Ses (192 kbps)",
-        ],
-    )
-with col2:
-    output_dir = st.text_input("Kayıt Klasörü", value=default_dir)
+@app.get("/")
+def read_root():
+    return {"status": "ok", "service": "hostsave-api"}
 
-# İlerleme çubuğu için yardımcı fonksiyon
-progress_bar = st.empty()
-status_text = st.empty()
 
-def progress_hook(d):
-    if d["status"] == "downloading":
-        total = d.get("total_bytes") or d.get("total_bytes_estimate")
-        downloaded = d.get("downloaded_bytes", 0)
-        if total:
-            percent = min(max(downloaded / total, 0.0), 1.0)
-            progress_bar.progress(percent)
-            speed = d.get("speed")
-            speed_str = f"{speed / (1024 * 1024):.2f} MB/sn" if speed else "..."
-            status_text.text(f"İndiriliyor... %{percent * 100:.1f} ({speed_str})")
-    elif d["status"] == "finished":
-        progress_bar.progress(1.0)
-        status_text.text("İndirme bitti, dosya işleniyor (ffmpeg)...")
+@app.post("/download")
+def download_video(req: DownloadRequest):
+    tmp_dir = tempfile.mkdtemp()
+    outtmpl = os.path.join(tmp_dir, "%(title).80s.%(ext)s")
 
-def build_ydl_opts(save_path: str, selected_format: str) -> dict:
-    base_opts = {
-        "outtmpl": os.path.join(save_path, "%(title).120s.%(ext)s"),
-        "progress_hooks": [progress_hook],
+    ydl_opts = {
+        "outtmpl": outtmpl,
         "noplaylist": True,
         "quiet": True,
-        "no_warnings": True,
     }
 
-    if selected_format == "MP3 - Sadece Ses (192 kbps)":
-        base_opts.update({
-            "format": "bestaudio/best",
-            "postprocessors": [{
+    if req.format == "mp3":
+        ydl_opts["format"] = "bestaudio/best"
+        ydl_opts["postprocessors"] = [
+            {
                 "key": "FFmpegExtractAudio",
                 "preferredcodec": "mp3",
                 "preferredquality": "192",
-            }],
-        })
-    elif selected_format == "MP4 - 1080p":
-        base_opts.update({
-            "format": "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080]/best",
-            "merge_output_format": "mp4",
-        })
-    elif selected_format == "MP4 - 720p":
-        base_opts.update({
-            "format": "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720]/best",
-            "merge_output_format": "mp4",
-        })
-    else:  # En iyi kalite
-        base_opts.update({
-            "format": "bestvideo+bestaudio/best",
-            "merge_output_format": "mp4",
-        })
-
-    return base_opts
-
-# Bilgi ve İndirme butonları
-if st.button("İndir", type="primary", use_container_width=True):
-    if not url.strip():
-        st.warning("Önce bir video linki yapıştır.")
-    elif not os.path.isdir(output_dir):
-        st.error("Belirttiğin kayıt klasörü bulunamadı.")
+            }
+        ]
+    elif req.format == "1080":
+        ydl_opts["format"] = "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080][ext=mp4]/best"
+    elif req.format == "720":
+        ydl_opts["format"] = "bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720][ext=mp4]/best"
     else:
-        try:
-            progress_bar.progress(0.0)
-            status_text.text("Video bilgileri alınıyor...")
-            opts = build_ydl_opts(output_dir, format_choice)
+        ydl_opts["format"] = "best[ext=mp4]/best"
 
-            with yt_dlp.YoutubeDL(opts) as ydl:
-                info = ydl.extract_info(url.strip(), download=True)
-                title = info.get("title", "Video")
+    try:
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            ydl.extract_info(req.url, download=True)
 
-            status_text.empty()
-            st.success(f"Tamamlandı: **{title}**\n\nKlasör: `{output_dir}`")
-        except Exception as e:
-            status_text.empty()
-            progress_bar.empty()
-            st.error(f"İndirme sırasında hata oluştu:\n{e}")
+        files = os.listdir(tmp_dir)
+        if not files:
+            raise HTTPException(status_code=500, detail="Dosya indirilemedi.")
 
-st.divider()
-st.caption("İpucu: Bir platform hata verirse terminalde `py -m pip install -U yt-dlp` çalıştırarak motoru güncel tutabilirsin.")
+        file_path = os.path.join(tmp_dir, files[0])
+        return FileResponse(
+            path=file_path,
+            filename=files[0],
+            media_type="application/octet-stream",
+            background=BackgroundTask(shutil.rmtree, tmp_dir, True),
+        )
+    except Exception as e:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        raise HTTPException(status_code=400, detail=str(e))
