@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>hostsave — Online Video İndirici</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Apply saved theme & language immediately to prevent flash -->
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('hostsave_theme') || 'dark';
+        if (savedTheme === 'light') {
+          document.documentElement.setAttribute('data-theme', 'light');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+        }
+        var savedLang = localStorage.getItem('hostsave_lang') || 'tr';
+        document.documentElement.setAttribute('lang', savedLang === 'en' ? 'en' : 'tr');
+      } catch (e) {
+        document.documentElement.setAttribute('lang', 'tr');
+      }
+    })();
+  </script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Semantic CSS Custom Properties & Component Styles -->
+  <style>
+    :root {
+      --bg: #131314;
+      --surface: #1e1f20;
+      --surface-2: #282a2c;
+      --surface-subtle: #18191a;
+      --border: #333537;
+      --border-soft: #2a2c2e;
+      --text: #e3e3e3;
+      --text-muted: #9aa0a6;
+      --primary: #1d4ed8;
+      --primary-hover: #2563eb;
+      --accent: #60a5fa;
+      --input-bg: #131314;
+      --vt-bg: rgba(16, 185, 129, 0.10);
+      --vt-border: rgba(16, 185, 129, 0.28);
+      --vt-text: #34d399;
+      --error-bg: rgba(239, 68, 68, 0.10);
+      --error-border: rgba(239, 68, 68, 0.28);
+      --error-text: #f87171;
+      --shadow-card: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+      --shadow-modal: 0 24px 60px -16px rgba(0, 0, 0, 0.72);
+    }
+
+    [data-theme="light"] {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --surface-subtle: #f4f6f8;
+      --border: #e2e8f0;
+      --border-soft: #e9eef4;
+      --text: #1f2937;
+      --text-muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #2563eb;
+      --accent: #2563eb;
+      --input-bg: #f8fafc;
+      --vt-bg: #ecfdf5;
+      --vt-border: #a7f3d0;
+      --vt-text: #059669;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --error-text: #dc2626;
+      --shadow-card: 0 10px 28px -12px rgba(15, 23, 42, 0.08);
+      --shadow-modal: 0 24px 60px -16px rgba(15, 23, 42, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Semantic surfaces & borders */
+    .hs-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hs-card-flat {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hs-subtle-strip {
+      background-color: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hs-surface-2 {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hs-border-top {
+      border-top: 1px solid var(--border);
+    }
+
+    .hs-border-b {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hs-divider > * + * {
+      border-top: 1px solid var(--border);
+    }
+
+    .hs-text {
+      color: var(--text);
+    }
+
+    .hs-muted {
+      color: var(--text-muted);
+    }
+
+    .hs-accent {
+      color: var(--accent);
+    }
+
+    .hs-badge-version {
+      background-color: rgba(29, 78, 216, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.30);
+      color: var(--accent);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .hs-badge-version:hover {
+      background-color: rgba(29, 78, 216, 0.22);
+    }
+
+    .hs-icon-box {
+      background-color: rgba(29, 78, 216, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(96, 165, 250, 0.22);
+    }
+
+    .hs-input-shell {
+      background-color: var(--input-bg);
+      border: 1px solid var(--border);
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hs-input-shell:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.16);
+    }
+
+    .hs-input {
+      background-color: transparent;
+      color: var(--text);
+    }
+
+    .hs-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.78;
+    }
+
+    .hs-select {
+      background-color: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .hs-select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.16);
+    }
+
+    .hs-btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      transition: background-color 0.18s ease, opacity 0.18s ease, transform 0.12s ease;
+    }
+
+    .hs-btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .hs-btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .hs-btn-primary:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .hs-btn-ghost {
+      color: var(--text-muted);
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .hs-btn-ghost:hover {
+      background-color: var(--surface-2);
+      color: var(--text);
+    }
+
+    .hs-control-pill {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .hs-control-icon {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .hs-control-icon:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .hs-lang-btn {
+      color: var(--text-muted);
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .hs-lang-btn:hover {
+      color: var(--text);
+    }
+
+    .hs-lang-btn.is-active {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .hs-seg-wrap {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border-soft);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hs-seg-btn {
+      color: var(--text-muted);
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .hs-seg-btn:hover {
+      color: var(--text);
+    }
+
+    .hs-seg-btn.is-active {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .hs-vt-badge {
+      background-color: var(--vt-bg);
+      border: 1px solid var(--vt-border);
+      color: var(--vt-text);
+      transition: filter 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .hs-vt-badge:hover {
+      filter: brightness(1.06);
+    }
+
+    .hs-error {
+      background-color: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+    }
+
+    .hs-ad-slot {
+      background-color: var(--surface-subtle);
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .hs-progress-track {
+      background-color: var(--surface-2);
+    }
+
+    .hs-progress-bar {
+      background-color: var(--primary);
+      transition: width 0.28s ease;
+    }
+
+    .hs-footer-link {
+      color: var(--text-muted);
+      transition: color 0.18s ease;
+    }
+
+    .hs-footer-link:hover {
+      color: var(--accent);
+    }
+
+    /* Smooth FAQ Accordion */
+    .faq-trigger {
+      color: var(--text);
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .faq-trigger:hover {
+      color: var(--accent);
+    }
+
+    .faq-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.24s ease;
+    }
+
+    .faq-item[data-open="true"] .faq-content {
+      grid-template-rows: 1fr;
+    }
+
+    .faq-inner {
+      overflow: hidden;
+    }
+
+    .faq-chevron {
+      color: var(--text-muted);
+      transition: transform 0.24s ease, color 0.18s ease;
+    }
+
+    .faq-item[data-open="true"] .faq-chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+
+    /* Smooth Modals */
+    .hs-modal-backdrop {
+      background-color: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .hs-modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .hs-modal-panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-modal);
+      transform: translateY(8px) scale(0.98);
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hs-modal-backdrop.is-open .hs-modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Subtle Spinner */
+    @keyframes hs-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .hs-spinner {
+      animation: hs-spin 0.8s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased overflow-x-hidden relative">
+
+  <!-- 1. Top-Right Controls Bar -->
+  <div class="absolute top-4 right-4 z-30 flex items-center gap-2">
+    <div
+      class="hs-control-pill rounded-full p-1 text-xs font-medium flex items-center gap-0.5 shadow-sm"
+      role="group"
+      aria-label="Dil Seçimi"
+      data-i18n-aria="langGroupAria"
+    >
+      <button
+        type="button"
+        data-lang-btn="tr"
+        class="hs-lang-btn is-active px-2.5 py-1 rounded-full"
+        aria-pressed="true"
+      >
+        TR
+      </button>
+      <button
+        type="button"
+        data-lang-btn="en"
+        class="hs-lang-btn px-2.5 py-1 rounded-full"
+        aria-pressed="false"
+      >
+        EN
+      </button>
+    </div>
+
+    <button
+      id="themeToggle"
+      type="button"
+      class="hs-control-icon w-9 h-9 rounded-full flex items-center justify-center shadow-sm"
+      aria-label="Açık temaya geç"
+      title="Açık temaya geç"
+    >
+      <!-- Sun Icon (shown in Dark mode) -->
+      <svg id="sunIcon" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+      </svg>
+      <!-- Moon Icon (shown in Light mode) -->
+      <svg id="moonIcon" class="w-[18px] h-[18px] hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- 2. Centered Header -->
+  <header class="pt-16 sm:pt-12 pb-8 px-4 text-center">
+    <div class="inline-flex items-center justify-center gap-2.5 flex-wrap">
+      <h1 class="text-4xl sm:text-5xl font-bold tracking-tight hs-text">hostsave</h1>
+      <button
+        type="button"
+        data-modal-open="releaseNotesModal"
+        class="hs-badge-version px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
+        data-i18n="versionBadge"
+      >
+        Web v1.0
+      </button>
+    </div>
+
+    <p class="hs-muted text-sm sm:text-base max-w-lg mx-auto mt-3 leading-relaxed" data-i18n="subtitle">
+      YouTube, X (Twitter), Instagram ve desteklenen videoları hızlıca indir.
+    </p>
+
+    <p class="hs-muted text-xs mt-2">
+      <span data-i18n="attributionLabel">Geliştirici/Yapımcı:</span>
+      <span class="font-semibold hs-accent">@gorkemars</span>
+    </p>
+  </header>
+
+  <!-- 3. 3-Column Desktop Layout -->
+  <main class="flex-1 w-full">
+    <div class="max-w-[1220px] mx-auto px-4 pb-10 flex justify-center items-start gap-6">
+
+      <!-- Left Sticky Ad Slot (160x600) -->
+      <aside class="hidden lg:flex w-[160px] shrink-0 sticky top-6" aria-label="Sol Reklam Alanı" data-i18n-aria="leftAdAria">
+        <!-- Ad script 160x600 left -->
+        <div class="hs-ad-slot w-[160px] h-[600px] rounded-xl flex flex-col items-center justify-center text-center p-3 select-none">
+          <svg class="w-5 h-5 opacity-55 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span class="text-[11px] font-medium" data-i18n="adLabel">Reklam Alanı</span>
+          <span class="text-[10px] opacity-70 mt-0.5">160×600</span>
+        </div>
+      </aside>
+
+      <!-- Center Main Column -->
+      <div class="w-full max-w-[700px] space-y-5">
+
+        <!-- A) Hero Online Downloader Card -->
+        <section class="hs-card rounded-2xl overflow-hidden">
+          <div class="p-5 sm:p-6">
+            <!-- URL Form -->
+            <form id="analyzeForm" novalidate>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <div class="hs-input-shell relative flex-1 flex items-center rounded-xl">
+                  <input
+                    id="urlInput"
+                    type="url"
+                    inputmode="url"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="Video linkini buraya yapıştır..."
+                    data-i18n-placeholder="urlPlaceholder"
+                    aria-label="Video bağlantısı"
+                    data-i18n-aria="urlInputAria"
+                    class="hs-input w-full h-12 pl-4 pr-28 text-sm rounded-xl focus:outline-none"
+                  />
+                  <div class="absolute right-2 flex items-center gap-1">
+                    <button
+                      id="clearBtn"
+                      type="button"
+                      class="hs-btn-ghost hidden w-8 h-8 rounded-lg flex items-center justify-center"
+                      aria-label="Temizle"
+                      title="Temizle"
+                      data-i18n-aria="clearLabel"
+                      data-i18n-title="clearLabel"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                    <button
+                      id="pasteBtn"
+                      type="button"
+                      class="hs-btn-ghost h-8 px-2.5 rounded-lg flex items-center gap-1 text-xs font-medium"
+                      aria-label="Yapıştır"
+                      title="Yapıştır"
+                      data-i18n-aria="pasteLabel"
+                      data-i18n-title="pasteLabel"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                      </svg>
+                      <span data-i18n="pasteLabel">Yapıştır</span>
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  id="analyzeBtn"
+                  type="submit"
+                  class="hs-btn-primary h-12 px-6 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+                >
+                  <svg id="analyzeSpinner" class="hs-spinner hidden w-4 h-4" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                    <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+                  </svg>
+                  <span id="analyzeBtnText" data-i18n="analyzeBtn">Getir</span>
+                </button>
+              </div>
+
+              <!-- Compact Inline Error Alert -->
+              <div
+                id="urlError"
+                class="hs-error hidden mt-3 px-3.5 py-2.5 rounded-xl text-xs items-center gap-2"
+                role="alert"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span id="urlErrorText"></span>
+              </div>
+
+              <!-- Clipboard Notice -->
+              <div
+                id="clipboardToast"
+                class="hs-surface-2 hs-muted hidden mt-3 px-3.5 py-2 rounded-xl text-xs items-center gap-2"
+                role="status"
+              >
+                <span id="clipboardToastText"></span>
+              </div>
+            </form>
+
+            <!-- Compact Format & Quality Row -->
+            <div class="mt-3.5 flex items-center justify-between gap-3 flex-wrap">
+              <div
+                class="hs-seg-wrap inline-flex items-center p-1 rounded-xl"
+                role="group"
+                aria-label="Format"
+                data-i18n-aria="formatAria"
+              >
+                <button
+                  type="button"
+                  data-format="mp4"
+                  class="hs-seg-btn is-active px-3 py-1.5 rounded-lg text-xs font-medium"
+                  aria-pressed="true"
+                  data-i18n="formatMp4"
+                >
+                  Video (MP4)
+                </button>
+                <button
+                  type="button"
+                  data-format="mp3"
+                  class="hs-seg-btn px-3 py-1.5 rounded-lg text-xs font-medium"
+                  aria-pressed="false"
+                  data-i18n="formatMp3"
+                >
+                  Ses (MP3)
+                </button>
+              </div>
+
+              <select
+                id="qualitySelect"
+                aria-label="Kalite seçimi"
+                data-i18n-aria="qualityAria"
+                class="hs-select h-[34px] rounded-xl px-3 text-xs font-medium cursor-pointer ml-auto"
+              >
+                <option value="1080p">1080p HD</option>
+                <option value="720p">720p</option>
+                <option value="480p">480p</option>
+              </select>
+            </div>
+
+            <!-- Hidden-by-default Preview & Progress Area -->
+            <div id="previewCard" class="hidden mt-5 pt-5 hs-border-top">
+              <div class="flex flex-col sm:flex-row gap-4 items-stretch sm:items-start">
+                <!-- Thumbnail Placeholder -->
+                <div
+                  id="previewThumb"
+                  class="relative w-full sm:w-44 aspect-video rounded-xl overflow-hidden flex items-center justify-center shrink-0"
+                  style="border: 1px solid var(--border); background: linear-gradient(135deg, rgba(29, 78, 216, 0.28), var(--surface-2));"
+                >
+                  <svg id="previewPlatformIcon" class="w-8 h-8 hs-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span
+                    id="previewDuration"
+                    class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/75 text-white text-[10px] font-medium"
+                  >
+                    03:42
+                  </span>
+                </div>
+
+                <!-- Meta -->
+                <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span
+                        id="previewPlatformPill"
+                        class="hs-badge-version px-2 py-0.5 rounded-full text-[10px] font-semibold"
+                      >
+                        YouTube
+                      </span>
+                      <span id="previewSize" class="hs-muted text-xs">24.8 MB</span>
+                    </div>
+                    <button
+                      id="dismissPreviewBtn"
+                      type="button"
+                      class="hs-btn-ghost w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+                      aria-label="Önizlemeyi kapat"
+                      data-i18n-aria="dismissPreviewAria"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <h3 id="previewTitle" class="hs-text text-sm font-semibold leading-snug truncate">
+                    Video
+                  </h3>
+                  <p id="previewUrlText" class="hs-muted text-[11px] truncate"></p>
+                </div>
+              </div>
+
+              <!-- Progress Bar -->
+              <div class="mt-4 space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span id="progressStatus" class="hs-muted"></span>
+                  <span id="progressPercent" class="hs-text font-medium tabular-nums">0%</span>
+                </div>
+                <div class="hs-progress-track w-full h-1.5 rounded-full overflow-hidden">
+                  <div id="progressBar" class="hs-progress-bar h-full w-0 rounded-full"></div>
+                </div>
+              </div>
+
+              <!-- Action Row -->
+              <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <span id="demoNotice" class="hs-muted text-[11px] leading-relaxed"></span>
+                <button
+                  id="previewDownloadBtn"
+                  type="button"
+                  class="hs-btn-primary h-10 px-5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  <span id="previewDownloadText" data-i18n="downloadBtn">İndir</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Flush Edge-to-Edge Slim Bottom Strip -->
+          <div class="w-full px-5 sm:px-6 pb-4 pt-1 flex items-center justify-center flex-wrap gap-x-3 gap-y-1.5 text-center text-xs font-medium hs-muted bg-transparent">
+            <span>YouTube</span>
+            <span aria-hidden="true" class="opacity-40">·</span>
+            <span>X (Twitter)</span>
+            <span aria-hidden="true" class="opacity-40">·</span>
+            <span>Instagram</span>
+            <span aria-hidden="true" class="opacity-40">·</span>
+            <span>TikTok</span>
+            <span aria-hidden="true" class="opacity-40">·</span>
+            <span>Reddit</span>
+          </div>
+        </section>
+
+        <!-- B) Calm Minimal Rectangular Windows Desktop App Card -->
+        <section class="hs-card-flat rounded-2xl p-5 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5 min-w-0">
+            <div class="shrink-0 w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 mt-0.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="14" x="2" y="3" rx="2" />
+                <line x1="8" x2="16" y1="21" y2="21" />
+                <line x1="12" x2="12" y1="17" y2="21" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h2 class="hs-text text-[15px] font-semibold" data-i18n="desktopTitle">
+                Sitede sorun mu var?
+              </h2>
+              <p class="hs-muted text-[13px] mt-1 leading-relaxed" data-i18n="desktopDesc">
+                İndirme yavaşsa veya bir video açılmıyorsa ücretsiz Windows uygulamasını kullanabilirsiniz.
+              </p>
+              <p class="hs-muted text-[11.5px] mt-1.5 opacity-80" data-i18n="desktopMeta">
+                Windows 10/11 · Tek dosya (.exe) · FFmpeg dahil
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
+            <a
+  id="downloadBtn"
+  href="#"
+  aria-disabled="true"
+  onclick="return false;"
+  class="hs-btn-primary h-10 px-4 rounded-xl text-xs sm:text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap opacity-70 cursor-not-allowed"
+>
+  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+  </svg>
+  <span data-i18n="desktopBtn">İndir (.exe) — Yakında!</span>
+</a>
+            <a
+              id="virustotalBtn"
+              href="#"
+              class="hs-vt-badge h-10 px-3.5 rounded-xl text-xs font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+              <span data-i18n="vtText">VirusTotal'de Doğrulandı</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- C) 3 Equal-Height Compact Feature Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="hs-card-flat rounded-2xl p-4 flex flex-col gap-2">
+            <div class="hs-icon-box w-9 h-9 rounded-xl flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+              </svg>
+            </div>
+            <h3 class="hs-text text-sm font-semibold" data-i18n="feat1Title">1080p &amp; MP3 Desteği</h3>
+            <p class="hs-muted text-xs leading-relaxed" data-i18n="feat1Desc">
+              Yüksek kaliteli video veya sadece ses olarak kaydet.
+            </p>
+          </div>
+
+          <div class="hs-card-flat rounded-2xl p-4 flex flex-col gap-2">
+            <div class="hs-icon-box w-9 h-9 rounded-xl flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <h3 class="hs-text text-sm font-semibold" data-i18n="feat2Title">Hızlı ve Sade Arayüz</h3>
+            <p class="hs-muted text-xs leading-relaxed" data-i18n="feat2Desc">
+              Karmaşadan uzak, göz yormayan modern tasarım.
+            </p>
+          </div>
+
+          <div class="hs-card-flat rounded-2xl p-4 flex flex-col gap-2">
+            <div class="hs-icon-box w-9 h-9 rounded-xl flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 class="hs-text text-sm font-semibold" data-i18n="feat3Title">Kurulumsuz Kullanım</h3>
+            <p class="hs-muted text-xs leading-relaxed" data-i18n="feat3Desc">
+              Tarayıcıdan anında kullan veya tek dosya .exe aç.
+            </p>
+          </div>
+        </section>
+
+        <!-- D) 4-Item Clean FAQ Accordion -->
+        <section class="hs-card-flat rounded-2xl overflow-hidden">
+          <div class="px-5 py-3.5 hs-border-b">
+            <h2 class="hs-text text-sm font-semibold" data-i18n="faqTitle">
+              Sıkça Sorulan Sorular
+            </h2>
+          </div>
+
+          <div class="hs-divider">
+            <!-- Q1 -->
+            <div class="faq-item" data-open="false">
+              <button
+                type="button"
+                class="faq-trigger w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left text-sm font-medium"
+                aria-expanded="false"
+              >
+                <span data-i18n="faq1Q">hostsave ücretsiz mi?</span>
+                <svg class="faq-chevron w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div class="faq-content">
+                <div class="faq-inner">
+                  <p class="hs-muted px-5 pb-4 text-xs leading-relaxed" data-i18n="faq1A">
+                    Evet, hostsave tamamen ücretsizdir. Üyelik, abonelik veya ekstra kurulum gerektirmez.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Q2 -->
+            <div class="faq-item" data-open="false">
+              <button
+                type="button"
+                class="faq-trigger w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left text-sm font-medium"
+                aria-expanded="false"
+              >
+                <span data-i18n="faq2Q">Hangi platformlar destekleniyor?</span>
+                <svg class="faq-chevron w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div class="faq-content">
+                <div class="faq-inner">
+                  <p class="hs-muted px-5 pb-4 text-xs leading-relaxed" data-i18n="faq2A">
+                    YouTube, X (Twitter), Instagram, TikTok, Reddit ve birçok herkese açık video bağlantısı desteklenir.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Q3 -->
+            <div class="faq-item" data-open="false">
+              <button
+                type="button"
+                class="faq-trigger w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left text-sm font-medium"
+                aria-expanded="false"
+              >
+                <span data-i18n="faq3Q">Videolar sunucuda saklanıyor mu?</span>
+                <svg class="faq-chevron w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div class="faq-content">
+                <div class="faq-inner">
+                  <p class="hs-muted px-5 pb-4 text-xs leading-relaxed" data-i18n="faq3A">
+                    Hayır. İndirdiğiniz videolar, ses dosyaları veya yapıştırdığınız bağlantılar hiçbir sunucuda arşivlenmez.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Q4 -->
+            <div class="faq-item" data-open="false">
+              <button
+                type="button"
+                class="faq-trigger w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left text-sm font-medium"
+                aria-expanded="false"
+              >
+                <span data-i18n="faq4Q">Bir site çalışmazsa ne yapmalıyım?</span>
+                <svg class="faq-chevron w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div class="faq-content">
+                <div class="faq-inner">
+                  <p class="hs-muted px-5 pb-4 text-xs leading-relaxed">
+                    <span data-i18n="faq4APrefix">Windows masaüstü uygulamasını deneyebilir veya</span>
+                    <button
+                      type="button"
+                      data-modal-open="bugReportModal"
+                      class="hs-accent underline underline-offset-2 font-medium hover:opacity-80 mx-0.5"
+                      data-i18n="faq4ALink"
+                    >
+                      Hata Bildir
+                    </button>
+                    <span data-i18n="faq4ASuffix">penceresinden bağlantıyı bize iletebilirsiniz.</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right Sticky Ad Slot (160x600) -->
+      <aside class="hidden lg:flex w-[160px] shrink-0 sticky top-6" aria-label="Sağ Reklam Alanı" data-i18n-aria="rightAdAria">
+        <!-- Ad script 160x600 right -->
+        <div class="hs-ad-slot w-[160px] h-[600px] rounded-xl flex flex-col items-center justify-center text-center p-3 select-none">
+          <svg class="w-5 h-5 opacity-55 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span class="text-[11px] font-medium" data-i18n="adLabel">Reklam Alanı</span>
+          <span class="text-[10px] opacity-70 mt-0.5">160×600</span>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- 4. Horizontal Responsive Ad Slot (728x90) -->
+    <div class="max-w-[728px] mx-auto px-4 mb-8" aria-label="Yatay Reklam Alanı" data-i18n-aria="bannerAdAria">
+      <!-- Ad script 728x90 footer -->
+      <div class="hs-ad-slot min-h-[90px] w-full rounded-xl flex items-center justify-center text-center px-4 text-xs select-none">
+        <span data-i18n="adBanner">Reklam Alanı / 728×90</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- 5. Footer -->
+  <footer class="hs-border-top py-6 px-4 text-center">
+    <div class="max-w-[960px] mx-auto">
+      <div class="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs sm:text-[13px]">
+        <button type="button" data-modal-open="aboutModal" class="hs-footer-link" data-i18n="footerAbout">Hakkında</button>
+        <button type="button" data-modal-open="privacyModal" class="hs-footer-link" data-i18n="footerPrivacy">Gizlilik Politikası</button>
+        <button type="button" data-modal-open="releaseNotesModal" class="hs-footer-link" data-i18n="footerRelease">Sürüm Notları</button>
+        <button type="button" data-modal-open="contactModal" class="hs-footer-link" data-i18n="footerContact">İletişim</button>
+        <button type="button" data-modal-open="bugReportModal" class="hs-footer-link" data-i18n="footerBug">Hata Bildir</button>
+      </div>
+      <p class="hs-muted text-xs mt-3 opacity-75" data-i18n="copyright">
+        © 2026 hostsave • Geliştirici/Yapımcı: @gorkemars
+      </p>
+    </div>
+  </footer>
+
+  <!-- 6. Modals -->
+
+  <!-- About Modal -->
+  <div id="aboutModal" class="hs-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="aboutTitle">
+    <div class="hs-modal-panel w-full max-w-md rounded-2xl p-6">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <h3 id="aboutTitle" class="hs-text text-base font-semibold" data-i18n="aboutTitle">Hakkında</h3>
+        <button type="button" data-modal-close class="hs-btn-ghost w-8 h-8 rounded-full flex items-center justify-center" data-i18n-aria="btnClose" aria-label="Kapat">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <p class="hs-muted text-sm leading-relaxed" data-i18n="aboutBody">
+        hostsave, herkese açık çevrimiçi videoları ve ses dosyalarını hızlı, sade ve kurulumsuz şekilde indirmeniz için @gorkemars tarafından geliştirilmiştir.
+      </p>
+      <div class="mt-5 flex justify-end">
+        <button type="button" data-modal-close class="hs-btn-primary px-4 py-2 rounded-xl text-xs font-semibold" data-i18n="btnClose">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy Policy Modal -->
+  <div id="privacyModal" class="hs-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="privacyTitle">
+    <div class="hs-modal-panel w-full max-w-md rounded-2xl p-6">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <h3 id="privacyTitle" class="hs-text text-base font-semibold" data-i18n="privacyTitle">Gizlilik Politikası</h3>
+        <button type="button" data-modal-close class="hs-btn-ghost w-8 h-8 rounded-full flex items-center justify-center" data-i18n-aria="btnClose" aria-label="Kapat">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div class="space-y-3 hs-muted text-sm leading-relaxed">
+        <p data-i18n="privacyBody1">
+          hostsave, indirdiğiniz videoları veya yapıştırdığınız bağlantıları herhangi bir sunucuda arşivlemez ve saklamaz.
+        </p>
+        <p data-i18n="privacyBody2">
+          Tema ve dil tercihleriniz yalnızca tarayıcınızda (localStorage) tutulur. Sayfadaki üçüncü taraf reklam alanları kendi çerez ve gizlilik politikalarını uygulayabilir.
+        </p>
+      </div>
+      <div class="mt-5 flex justify-end">
+        <button type="button" data-modal-close class="hs-btn-primary px-4 py-2 rounded-xl text-xs font-semibold" data-i18n="btnClose">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Release Notes Modal -->
+  <div id="releaseNotesModal" class="hs-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="rnTitle">
+    <div class="hs-modal-panel w-full max-w-md rounded-2xl p-6">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <h3 id="rnTitle" class="hs-text text-base font-semibold" data-i18n="rnTitle">Sürüm Notları</h3>
+        <button type="button" data-modal-close class="hs-btn-ghost w-8 h-8 rounded-full flex items-center justify-center" data-i18n-aria="btnClose" aria-label="Kapat">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="space-y-3.5 text-xs sm:text-[13px] hs-muted">
+        <div class="hs-surface-2 rounded-xl p-3.5">
+          <div class="hs-text font-semibold mb-1.5" data-i18n="rnWebTitle">Web v1.0</div>
+          <ul class="list-disc pl-4 space-y-1 leading-relaxed">
+            <li data-i18n="rnWeb1">Online link analizi, MP4/MP3 format ve kalite seçici</li>
+            <li data-i18n="rnWeb2">Koyu / Açık tema ve TR / EN dil desteği</li>
+            <li data-i18n="rnWeb3">Duyarlı reklam alanları ve 4 maddelik SSS akordeonu</li>
+          </ul>
+        </div>
+        <div class="hs-surface-2 rounded-xl p-3.5">
+          <div class="hs-text font-semibold mb-1.5" data-i18n="rnWinTitle">Windows v1.0 (.exe)</div>
+          <ul class="list-disc pl-4 space-y-1 leading-relaxed">
+            <li data-i18n="rnWin1">FFmpeg dahil tek dosya .exe masaüstü paketi</li>
+            <li data-i18n="rnWin2">VirusTotal tarama doğrulaması ve sade arayüz</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-5 flex justify-end">
+        <button type="button" data-modal-close class="hs-btn-primary px-4 py-2 rounded-xl text-xs font-semibold" data-i18n="btnClose">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Modal -->
+  <div id="contactModal" class="hs-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="contactTitle">
+    <div class="hs-modal-panel w-full max-w-md rounded-2xl p-6">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <h3 id="contactTitle" class="hs-text text-base font-semibold" data-i18n="contactTitle">İletişim</h3>
+        <button type="button" data-modal-close class="hs-btn-ghost w-8 h-8 rounded-full flex items-center justify-center" data-i18n-aria="btnClose" aria-label="Kapat">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <p class="hs-muted text-sm leading-relaxed" data-i18n="contactBody">
+        Soru, öneri veya iş birliği için geliştirici ile aşağıdaki bilgiler üzerinden iletişime geçebilirsiniz.
+      </p>
+      <div class="mt-4 space-y-2 text-xs sm:text-[13px]">
+        <div class="hs-surface-2 rounded-xl p-3 flex items-center justify-between">
+          <span class="hs-muted" data-i18n="contactRole">Geliştirici/Yapımcı</span>
+          <span class="hs-accent font-semibold">@gorkemars</span>
+        </div>
+        <div class="hs-surface-2 rounded-xl p-3 flex items-center justify-between">
+          <span class="hs-muted" data-i18n="contactEmailLabel">E-posta</span>
+          <span class="hs-text font-medium">iletisim@hostsave.example</span>
+        </div>
+      </div>
+      <div class="mt-5 flex justify-end">
+        <button type="button" data-modal-close class="hs-btn-primary px-4 py-2 rounded-xl text-xs font-semibold" data-i18n="btnClose">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bug Report Modal -->
+  <div id="bugReportModal" class="hs-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="bugTitle">
+    <div class="hs-modal-panel w-full max-w-md rounded-2xl p-6">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <h3 id="bugTitle" class="hs-text text-base font-semibold" data-i18n="bugTitle">Hata Bildir</h3>
+        <button type="button" data-modal-close class="hs-btn-ghost w-8 h-8 rounded-full flex items-center justify-center" data-i18n-aria="btnClose" aria-label="Kapat">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <p class="hs-muted text-xs leading-relaxed mb-4" data-i18n="bugBody">
+        Çalışmayan bir bağlantı veya hata fark ettiyseniz aşağıdan kısaca bildirebilirsiniz.
+      </p>
+
+      <form id="bugReportForm" class="space-y-3" novalidate>
+        <div>
+          <label for="bugUrlInput" class="block hs-text text-xs font-medium mb-1" data-i18n="bugUrlLabel">Video Bağlantısı (isteğe bağlı)</label>
+          <input
+            id="bugUrlInput"
+            type="url"
+            placeholder="https://..."
+            class="hs-select w-full h-10 px-3 rounded-xl text-xs"
+          />
+        </div>
+        <div>
+          <label for="bugNoteInput" class="block hs-text text-xs font-medium mb-1" data-i18n="bugNoteLabel">Platform / Kısa Not</label>
+          <textarea
+            id="bugNoteInput"
+            rows="3"
+            placeholder="Örn: YouTube Shorts linki analiz edilmedi..."
+            data-i18n-placeholder="bugNotePlaceholder"
+            class="hs-select w-full p-3 rounded-xl text-xs resize-none"
+          ></textarea>
+        </div>
+
+        <div id="bugFormFeedback" class="hidden hs-vt-badge px-3 py-2 rounded-xl text-xs font-medium" role="status"></div>
+
+        <div class="pt-1 flex items-center justify-end gap-2">
+          <button type="button" data-modal-close class="hs-btn-ghost px-4 py-2 rounded-xl text-xs font-medium" data-i18n="btnClose">Kapat</button>
+          <button type="submit" class="hs-btn-primary px-4 py-2 rounded-xl text-xs font-semibold" data-i18n="bugSubmitBtn">Gönder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Backend API endpoint hook (set this URL once FastAPI + yt-dlp is deployed)
+      // var API_BASE_URL = 'https://api.example.com';
+
+      var i18n = {
+        tr: {
+          pageTitle: 'hostsave — Online Video İndirici',
+          langGroupAria: 'Dil Seçimi',
+          themeToLight: 'Açık temaya geç',
+          themeToDark: 'Koyu temaya geç',
+          versionBadge: 'Web v1.0',
+          subtitle: 'YouTube, X (Twitter), Instagram ve desteklenen videoları hızlıca indir.',
+          attributionLabel: 'Geliştirici/Yapımcı:',
+          leftAdAria: 'Sol Reklam Alanı',
+          rightAdAria: 'Sağ Reklam Alanı',
+          bannerAdAria: 'Yatay Reklam Alanı',
+          adLabel: 'Reklam Alanı',
+          adBanner: 'Reklam Alanı / 728×90',
+          urlPlaceholder: 'Video linkini buraya yapıştır...',
+          urlInputAria: 'Video bağlantısı',
+          pasteLabel: 'Yapıştır',
+          clearLabel: 'Temizle',
+          analyzeBtn: 'Getir',
+          analyzingBtn: 'Getiriliyor...',
+          emptyUrlError: 'Lütfen önce bir video bağlantısı yapıştırın.',
+          invalidUrlError: 'Lütfen geçerli bir http:// veya https:// video bağlantısı girin.',
+          clipboardFallback: 'Pano erişimine izin verilmedi. Linki kutuya Ctrl+V ile yapıştırabilirsiniz.',
+          formatAria: 'Format seçimi',
+          formatMp4: 'Video (MP4)',
+          formatMp3: 'Ses (MP3)',
+          qualityAria: 'Kalite seçimi',
+          q1080: '1080p HD',
+          q720: '720p',
+          q480: '480p',
+          q320: '320 kbps',
+          q192: '192 kbps',
+          q128: '128 kbps',
+          helperText: "Bağlantıyı yapıştırıp Getir'e bas",
+          dismissPreviewAria: 'Önizlemeyi kapat',
+          stepAnalyzing: 'Link analiz ediliyor...',
+          stepPreparing: 'Format hazırlanıyor...',
+          stepReady: 'İndirmeye hazır!',
+          stepMerging: 'Ses ve görüntü birleştiriliyor...',
+          stepDone: 'İndirme başlatıldı (Demo)',
+          demoNote: 'Demo önizleme — gerçek indirme motoru sonraki adımda bağlanır.',
+          demoStartedNote: 'Demo modu: Arka plan (FastAPI + yt-dlp) bağlandığında dosya otomatik indirilir.',
+          downloadBtn: 'İndir',
+          supportedLabel: 'Desteklenenler:',
+          desktopTitle: 'Sitede sorun mu var?',
+          desktopDesc: 'İndirme yavaşsa veya bir video açılmıyorsa ücretsiz Windows uygulamasını kullanabilirsiniz.',
+          desktopMeta: 'Windows 10/11 · Tek dosya (.exe) · FFmpeg dahil',
+          desktopBtn: 'İndir (.exe)',
+          vtText: "VirusTotal'de Doğrulandı",
+          feat1Title: '1080p & MP3 Desteği',
+          feat1Desc: 'Yüksek kaliteli video veya sadece ses olarak kaydet.',
+          feat2Title: 'Hızlı ve Sade Arayüz',
+          feat2Desc: 'Karmaşadan uzak, göz yormayan modern tasarım.',
+          feat3Title: 'Kurulumsuz Kullanım',
+          feat3Desc: 'Tarayıcıdan anında kullan veya tek dosya .exe aç.',
+          faqTitle: 'Sıkça Sorulan Sorular',
+          faq1Q: 'hostsave ücretsiz mi?',
+          faq1A: 'Evet, hostsave tamamen ücretsizdir. Üyelik, abonelik veya ekstra kurulum gerektirmez.',
+          faq2Q: 'Hangi platformlar destekleniyor?',
+          faq2A: 'YouTube, X (Twitter), Instagram, TikTok, Reddit ve birçok herkese açık video bağlantısı desteklenir.',
+          faq3Q: 'Videolar sunucuda saklanıyor mu?',
+          faq3A: 'Hayır. İndirdiğiniz videolar, ses dosyaları veya yapıştırdığınız bağlantılar hiçbir sunucuda arşivlenmez.',
+          faq4Q: 'Bir site çalışmazsa ne yapmalıyım?',
+          faq4APrefix: 'Windows masaüstü uygulamasını deneyebilir veya',
+          faq4ALink: 'Hata Bildir',
+          faq4ASuffix: 'penceresinden bağlantıyı bize iletebilirsiniz.',
+          footerAbout: 'Hakkında',
+          footerPrivacy: 'Gizlilik Politikası',
+          footerRelease: 'Sürüm Notları',
+          footerContact: 'İletişim',
+          footerBug: 'Hata Bildir',
+          copyright: '© 2026 hostsave • Geliştirici/Yapımcı: @gorkemars',
+          aboutTitle: 'Hakkında',
+          aboutBody: 'hostsave, herkese açık çevrimiçi videoları ve ses dosyalarını hızlı, sade ve kurulumsuz şekilde indirmeniz için @gorkemars tarafından geliştirilmiştir.',
+          privacyTitle: 'Gizlilik Politikası',
+          privacyBody1: 'hostsave, indirdiğiniz videoları veya yapıştırdığınız bağlantıları herhangi bir sunucuda arşivlemez ve saklamaz.',
+          privacyBody2: 'Tema ve dil tercihleriniz yalnızca tarayıcınızda (localStorage) tutulur. Sayfadaki üçüncü taraf reklam alanları kendi çerez ve gizlilik politikalarını uygulayabilir.',
+          rnTitle: 'Sürüm Notları',
+          rnWebTitle: 'Web v1.0',
+          rnWeb1: 'Online link analizi, MP4/MP3 format ve kalite seçici',
+          rnWeb2: 'Koyu / Açık tema ve TR / EN dil desteği',
+          rnWeb3: 'Duyarlı reklam alanları ve 4 maddelik SSS akordeonu',
+          rnWinTitle: 'Windows v1.0 (.exe)',
+          rnWin1: 'FFmpeg dahil tek dosya .exe masaüstü paketi',
+          rnWin2: 'VirusTotal tarama doğrulaması ve sade arayüz',
+          contactTitle: 'İletişim',
+          contactBody: 'Soru, öneri veya iş birliği için geliştirici ile aşağıdaki bilgiler üzerinden iletişime geçebilirsiniz.',
+          contactRole: 'Geliştirici/Yapımcı',
+          contactEmailLabel: 'E-posta',
+          bugTitle: 'Hata Bildir',
+          bugBody: 'Çalışmayan bir bağlantı veya hata fark ettiyseniz aşağıdan kısaca bildirebilirsiniz.',
+          bugUrlLabel: 'Video Bağlantısı (isteğe bağlı)',
+          bugNoteLabel: 'Platform / Kısa Not',
+          bugNotePlaceholder: 'Örn: YouTube Shorts linki analiz edilmedi...',
+          bugSubmitBtn: 'Gönder',
+          bugSaved: 'Bildiriminiz alındı, teşekkürler! (Demo)',
+          bugEmptyNote: 'Lütfen kısaca sorunu veya bağlantıyı yazın.',
+          btnClose: 'Kapat',
+        },
+        en: {
+          pageTitle: 'hostsave — Online Video Downloader',
+          langGroupAria: 'Language Switcher',
+          themeToLight: 'Switch to light theme',
+          themeToDark: 'Switch to dark theme',
+          versionBadge: 'Web v1.0',
+          subtitle: 'Quickly download videos from YouTube, X (Twitter), Instagram and more.',
+          attributionLabel: 'Developer/Creator:',
+          leftAdAria: 'Left Ad Space',
+          rightAdAria: 'Right Ad Space',
+          bannerAdAria: 'Horizontal Ad Space',
+          adLabel: 'Ad Space',
+          adBanner: 'Ad Space / 728×90',
+          urlPlaceholder: 'Paste video URL here...',
+          urlInputAria: 'Video URL',
+          pasteLabel: 'Paste',
+          clearLabel: 'Clear',
+          analyzeBtn: 'Analyze',
+          analyzingBtn: 'Analyzing...',
+          emptyUrlError: 'Please paste a video link first.',
+          invalidUrlError: 'Please enter a valid http:// or https:// video URL.',
+          clipboardFallback: 'Clipboard access was denied. Paste the link manually with Ctrl+V.',
+          formatAria: 'Format selection',
+          formatMp4: 'Video (MP4)',
+          formatMp3: 'Audio (MP3)',
+          qualityAria: 'Quality selection',
+          q1080: '1080p HD',
+          q720: '720p',
+          q480: '480p',
+          q320: '320 kbps',
+          q192: '192 kbps',
+          q128: '128 kbps',
+          helperText: 'Paste a link and press Analyze',
+          dismissPreviewAria: 'Close preview',
+          stepAnalyzing: 'Analyzing link...',
+          stepPreparing: 'Preparing format...',
+          stepReady: 'Ready to download!',
+          stepMerging: 'Merging audio and video...',
+          stepDone: 'Download started (Demo)',
+          demoNote: 'Demo preview — the live download engine connects in the next step.',
+          demoStartedNote: 'Demo mode: Once the backend (FastAPI + yt-dlp) is connected, the file downloads automatically.',
+          downloadBtn: 'Download',
+          supportedLabel: 'Supported:',
+          desktopTitle: 'Having trouble with the site?',
+          desktopDesc: "If downloads are slow or a video won't open, you can use the free Windows app.",
+          desktopMeta: 'Windows 10/11 · Single file (.exe) · FFmpeg included',
+          desktopBtn: 'Download (.exe)',
+          vtText: 'Verified on VirusTotal',
+          feat1Title: '1080p & MP3 Support',
+          feat1Desc: 'Save as high-quality video or audio only.',
+          feat2Title: 'Fast & Clean Interface',
+          feat2Desc: 'Clutter-free modern design easy on the eyes.',
+          feat3Title: 'No Install Required',
+          feat3Desc: 'Use in your browser or run the single .exe.',
+          faqTitle: 'Frequently Asked Questions',
+          faq1Q: 'Is it free?',
+          faq1A: 'Yes, hostsave is completely free. No account, subscription, or extra setup is required.',
+          faq2Q: 'Which platforms are supported?',
+          faq2A: 'YouTube, X (Twitter), Instagram, TikTok, Reddit, and many public video links are supported.',
+          faq3Q: 'Are videos stored on the server?',
+          faq3A: 'No. Your downloaded videos, audio files, or pasted links are never archived or stored on any server.',
+          faq4Q: "What if a site doesn't work?",
+          faq4APrefix: 'You can try the Windows desktop app or send us the link via',
+          faq4ALink: 'Report a Bug',
+          faq4ASuffix: '.',
+          footerAbout: 'About',
+          footerPrivacy: 'Privacy Policy',
+          footerRelease: 'Release Notes',
+          footerContact: 'Contact',
+          footerBug: 'Report a Bug',
+          copyright: '© 2026 hostsave • Developer/Creator: @gorkemars',
+          aboutTitle: 'About',
+          aboutBody: 'hostsave was developed by @gorkemars to help you download public online videos and audio files quickly, cleanly, and without setup.',
+          privacyTitle: 'Privacy Policy',
+          privacyBody1: 'hostsave does not archive or store your downloaded videos or pasted links on any server.',
+          privacyBody2: 'Your theme and language preferences are stored strictly in your browser (localStorage). Third-party ad spaces may use their own cookies and privacy policies.',
+          rnTitle: 'Release Notes',
+          rnWebTitle: 'Web v1.0',
+          rnWeb1: 'Online link analysis, MP4/MP3 format, and quality selector',
+          rnWeb2: 'Dark / Light theme and TR / EN language support',
+          rnWeb3: 'Responsive ad slots and 4-item FAQ accordion',
+          rnWinTitle: 'Windows v1.0 (.exe)',
+          rnWin1: 'Single-file .exe desktop package with FFmpeg included',
+          rnWin2: 'VirusTotal scan verification and clean interface',
+          contactTitle: 'Contact',
+          contactBody: 'You can reach out to the developer directly for questions, suggestions, or collaborations.',
+          contactRole: 'Developer/Creator',
+          contactEmailLabel: 'Email',
+          bugTitle: 'Report a Bug',
+          bugBody: 'If you notice a broken link or issue, let us know briefly below.',
+          bugUrlLabel: 'Video URL (optional)',
+          bugNoteLabel: 'Platform / Short Note',
+          bugNotePlaceholder: 'e.g., YouTube Shorts link failed to analyze...',
+          bugSubmitBtn: 'Send',
+          bugSaved: 'Thanks, your report was recorded! (Demo)',
+          bugEmptyNote: 'Please briefly describe the issue or paste a link.',
+          btnClose: 'Close',
+        },
+      };
+
+      var currentLang = document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'tr';
+      var currentFormat = 'mp4';
+      var analysisTimer = null;
+      var downloadTimer = null;
+
+      var themeToggle = document.getElementById('themeToggle');
+      var sunIcon = document.getElementById('sunIcon');
+      var moonIcon = document.getElementById('moonIcon');
+      var langBtns = document.querySelectorAll('[data-lang-btn]');
+      var formatBtns = document.querySelectorAll('[data-format]');
+      var qualitySelect = document.getElementById('qualitySelect');
+
+      var analyzeForm = document.getElementById('analyzeForm');
+      var analyzeBtn = document.getElementById('analyzeBtn');
+      var analyzeSpinner = document.getElementById('analyzeSpinner');
+      var analyzeBtnText = document.getElementById('analyzeBtnText');
+      var urlInput = document.getElementById('urlInput');
+      var pasteBtn = document.getElementById('pasteBtn');
+      var clearBtn = document.getElementById('clearBtn');
+      var urlError = document.getElementById('urlError');
+      var urlErrorText = document.getElementById('urlErrorText');
+      var clipboardToast = document.getElementById('clipboardToast');
+      var clipboardToastText = document.getElementById('clipboardToastText');
+
+      var previewCard = document.getElementById('previewCard');
+      var previewThumb = document.getElementById('previewThumb');
+      var previewDuration = document.getElementById('previewDuration');
+      var previewPlatformPill = document.getElementById('previewPlatformPill');
+      var previewSize = document.getElementById('previewSize');
+      var previewTitle = document.getElementById('previewTitle');
+      var previewUrlText = document.getElementById('previewUrlText');
+      var dismissPreviewBtn = document.getElementById('dismissPreviewBtn');
+      var progressStatus = document.getElementById('progressStatus');
+      var progressPercent = document.getElementById('progressPercent');
+      var progressBar = document.getElementById('progressBar');
+      var demoNotice = document.getElementById('demoNotice');
+      var previewDownloadBtn = document.getElementById('previewDownloadBtn');
+      var previewDownloadText = document.getElementById('previewDownloadText');
+
+      var bugReportForm = document.getElementById('bugReportForm');
+      var bugUrlInput = document.getElementById('bugUrlInput');
+      var bugNoteInput = document.getElementById('bugNoteInput');
+      var bugFormFeedback = document.getElementById('bugFormFeedback');
+
+      function t(key) {
+        return (i18n[currentLang] && i18n[currentLang][key]) || i18n.tr[key] || key;
+      }
+
+      function populateQualityOptions() {
+        var previous = qualitySelect.value;
+        qualitySelect.innerHTML = '';
+        var list = currentFormat === 'mp3'
+          ? [
+              { value: '320kbps', label: t('q320') },
+              { value: '192kbps', label: t('q192') },
+              { value: '128kbps', label: t('q128') },
+            ]
+          : [
+              { value: '1080p', label: t('q1080') },
+              { value: '720p', label: t('q720') },
+              { value: '480p', label: t('q480') },
+            ];
+
+        list.forEach(function (item) {
+          var opt = document.createElement('option');
+          opt.value = item.value;
+          opt.textContent = item.label;
+          if (item.value === previous) opt.selected = true;
+          qualitySelect.appendChild(opt);
+        });
+      }
+
+      function applyTheme(theme) {
+        var isLight = theme === 'light';
+        if (isLight) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+        }
+        sunIcon.classList.toggle('hidden', isLight);
+        moonIcon.classList.toggle('hidden', !isLight);
+        var label = isLight ? t('themeToDark') : t('themeToLight');
+        themeToggle.setAttribute('aria-label', label);
+        themeToggle.setAttribute('title', label);
+        try {
+          localStorage.setItem('hostsave_theme', isLight ? 'light' : 'dark');
+        } catch (e) {}
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang === 'en' ? 'en' : 'tr';
+        var dict = i18n[currentLang];
+        document.documentElement.setAttribute('lang', currentLang);
+        document.title = dict.pageTitle;
+
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n');
+          if (dict[key] !== undefined) el.textContent = dict[key];
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n-placeholder');
+          if (dict[key] !== undefined) el.setAttribute('placeholder', dict[key]);
+        });
+        document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n-aria');
+          if (dict[key] !== undefined) el.setAttribute('aria-label', dict[key]);
+        });
+        document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
+          var key = el.getAttribute('data-i18n-title');
+          if (dict[key] !== undefined) el.setAttribute('title', dict[key]);
+        });
+
+        langBtns.forEach(function (btn) {
+          var active = btn.getAttribute('data-lang-btn') === currentLang;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.classList.toggle('is-active', active);
+        });
+
+        populateQualityOptions();
+        applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+
+        try {
+          localStorage.setItem('hostsave_lang', currentLang);
+        } catch (e) {}
+      }
+
+      // Initialize saved preferences
+      applyLanguage(currentLang);
+
+      // Theme toggle
+      themeToggle.addEventListener('click', function () {
+        var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        applyTheme(next);
+      });
+
+      // Language switcher
+      langBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyLanguage(btn.getAttribute('data-lang-btn'));
+        });
+      });
+
+      // Segmented format toggle
+      formatBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentFormat = btn.getAttribute('data-format');
+          formatBtns.forEach(function (b) {
+            var active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            b.classList.toggle('is-active', active);
+          });
+          populateQualityOptions();
+          if (!previewCard.classList.contains('hidden')) {
+            updatePreviewMeta(urlInput.value.trim());
+          }
+        });
+      });
+
+      qualitySelect.addEventListener('change', function () {
+        if (!previewCard.classList.contains('hidden')) {
+          updatePreviewMeta(urlInput.value.trim());
+        }
+      });
+
+      function clearTimers() {
+        if (analysisTimer) {
+          clearInterval(analysisTimer);
+          analysisTimer = null;
+        }
+        if (downloadTimer) {
+          clearInterval(downloadTimer);
+          downloadTimer = null;
+        }
+      }
+
+      function setAnalyzingState(isLoading) {
+        analyzeBtn.disabled = isLoading;
+        analyzeSpinner.classList.toggle('hidden', !isLoading);
+        analyzeBtnText.textContent = isLoading ? t('analyzingBtn') : t('analyzeBtn');
+      }
+
+      function syncClearBtn() {
+        clearBtn.classList.toggle('hidden', urlInput.value.trim().length === 0);
+      }
+
+      function hideAlerts() {
+        urlError.classList.add('hidden');
+        urlError.classList.remove('flex');
+        clipboardToast.classList.add('hidden');
+        clipboardToast.classList.remove('flex');
+      }
+
+      function showError(msg) {
+        urlErrorText.textContent = msg;
+        urlError.classList.remove('hidden');
+        urlError.classList.add('flex');
+      }
+
+      function showToast(msg) {
+        clipboardToastText.textContent = msg;
+        clipboardToast.classList.remove('hidden');
+        clipboardToast.classList.add('flex');
+      }
+
+      urlInput.addEventListener('input', function () {
+        syncClearBtn();
+        hideAlerts();
+      });
+
+      clearBtn.addEventListener('click', function () {
+        urlInput.value = '';
+        syncClearBtn();
+        hideAlerts();
+        clearTimers();
+        setAnalyzingState(false);
+        previewCard.classList.add('hidden');
+        urlInput.focus();
+      });
+
+      pasteBtn.addEventListener('click', function () {
+        hideAlerts();
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText()
+            .then(function (text) {
+              if (text && text.trim()) {
+                urlInput.value = text.trim();
+                syncClearBtn();
+              } else {
+                showToast(t('clipboardFallback'));
+                urlInput.focus();
+              }
+            })
+            .catch(function () {
+              showToast(t('clipboardFallback'));
+              urlInput.focus();
+            });
+        } else {
+          showToast(t('clipboardFallback'));
+          urlInput.focus();
+        }
+      });
+
+      dismissPreviewBtn.addEventListener('click', function () {
+        clearTimers();
+        setAnalyzingState(false);
+        previewCard.classList.add('hidden');
+      });
+
+      function detectPlatform(url) {
+        var lower = url.toLowerCase();
+        if (lower.indexOf('youtube.com') !== -1 || lower.indexOf('youtu.be') !== -1) {
+          return { name: 'YouTube', gradient: 'rgba(220, 38, 38, 0.24)', duration: '03:42' };
+        }
+        if (lower.indexOf('twitter.com') !== -1 || lower.indexOf('x.com') !== -1) {
+          return { name: 'X (Twitter)', gradient: 'rgba(14, 165, 233, 0.22)', duration: '01:18' };
+        }
+        if (lower.indexOf('instagram.com') !== -1) {
+          return { name: 'Instagram', gradient: 'rgba(219, 39, 119, 0.22)', duration: '00:46' };
+        }
+        if (lower.indexOf('tiktok.com') !== -1) {
+          return { name: 'TikTok', gradient: 'rgba(6, 182, 212, 0.22)', duration: '00:34' };
+        }
+        if (lower.indexOf('reddit.com') !== -1) {
+          return { name: 'Reddit', gradient: 'rgba(234, 88, 12, 0.22)', duration: '01:05' };
+        }
+        return { name: 'Video', gradient: 'rgba(29, 78, 216, 0.26)', duration: '02:15' };
+      }
+
+      function isValidUrl(value) {
+        try {
+          var parsed = new URL(value);
+          return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function updatePreviewMeta(rawUrl) {
+        var info = detectPlatform(rawUrl);
+        var sizeLabel = currentFormat === 'mp3'
+          ? (qualitySelect.value === '128kbps' ? '3.4 MB' : '5.1 MB')
+          : (qualitySelect.value === '1080p' ? '24.8 MB' : qualitySelect.value === '720p' ? '14.2 MB' : '7.9 MB');
+
+        previewPlatformPill.textContent = info.name;
+        previewDuration.textContent = info.duration;
+        previewSize.textContent = sizeLabel + ' · ' + currentFormat.toUpperCase() + ' (' + qualitySelect.value + ')';
+        previewTitle.textContent = info.name + ' — ' + currentFormat.toUpperCase() + ' ' + qualitySelect.value;
+        previewUrlText.textContent = rawUrl;
+        previewThumb.style.background = 'linear-gradient(135deg, ' + info.gradient + ', var(--surface-2))';
+      }
+
+      analyzeForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        hideAlerts();
+        var raw = urlInput.value.trim();
+
+        if (!raw) {
+          showError(t('emptyUrlError'));
+          previewCard.classList.add('hidden');
+          return;
+        }
+        if (!isValidUrl(raw)) {
+          showError(t('invalidUrlError'));
+          previewCard.classList.add('hidden');
+          return;
+        }
+
+        clearTimers();
+        setAnalyzingState(true);
+        updatePreviewMeta(raw);
+
+        previewDownloadBtn.disabled = true;
+        previewDownloadText.textContent = t('downloadBtn');
+        demoNotice.textContent = t('demoNote');
+        previewCard.classList.remove('hidden');
+
+        var pct = 18;
+        progressBar.style.width = pct + '%';
+        progressPercent.textContent = pct + '%';
+        progressStatus.textContent = t('stepAnalyzing');
+
+        // Simulated analysis flow (replace with fetch(API_BASE_URL + '/analyze') later)
+        analysisTimer = setInterval(function () {
+          pct += 26;
+          if (pct >= 100) {
+            clearInterval(analysisTimer);
+            analysisTimer = null;
+            progressBar.style.width = '100%';
+            progressPercent.textContent = '100%';
+            progressStatus.textContent = t('stepReady');
+            previewDownloadBtn.disabled = false;
+            setAnalyzingState(false);
+            return;
+          }
+          progressBar.style.width = pct + '%';
+          progressPercent.textContent = pct + '%';
+          if (pct >= 44) {
+            progressStatus.textContent = t('stepPreparing');
+          }
+        }, 280);
+      });
+
+      previewDownloadBtn.addEventListener('click', function () {
+        if (previewDownloadBtn.disabled) return;
+        clearTimers();
+        previewDownloadBtn.disabled = true;
+
+        var pct = 35;
+        progressBar.style.width = pct + '%';
+        progressPercent.textContent = pct + '%';
+        progressStatus.textContent = t('stepMerging');
+
+        // Simulated download transition (replace with backend file stream later)
+        downloadTimer = setInterval(function () {
+          pct += 33;
+          if (pct >= 100) {
+            clearInterval(downloadTimer);
+            downloadTimer = null;
+            progressBar.style.width = '100%';
+            progressPercent.textContent = '100%';
+            progressStatus.textContent = t('stepDone');
+            demoNotice.textContent = t('demoStartedNote');
+            previewDownloadBtn.disabled = false;
+            return;
+          }
+          progressBar.style.width = pct + '%';
+          progressPercent.textContent = pct + '%';
+        }, 260);
+      });
+
+      // FAQ Accordion
+      document.querySelectorAll('.faq-trigger').forEach(function (trigger) {
+        trigger.addEventListener('click', function () {
+          var item = trigger.closest('.faq-item');
+          var isOpen = item.getAttribute('data-open') === 'true';
+          item.setAttribute('data-open', isOpen ? 'false' : 'true');
+          trigger.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+        });
+      });
+
+      // Modals
+      function openModal(id) {
+        var modal = document.getElementById(id);
+        if (!modal) return;
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeModal(modal) {
+        if (!modal) return;
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+
+      document.querySelectorAll('[data-modal-open]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          openModal(btn.getAttribute('data-modal-open'));
+        });
+      });
+
+      document.querySelectorAll('[data-modal-close]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          closeModal(btn.closest('[role="dialog"]'));
+        });
+      });
+
+      document.querySelectorAll('.hs-modal-backdrop').forEach(function (backdrop) {
+        backdrop.addEventListener('click', function (e) {
+          if (e.target === backdrop) closeModal(backdrop);
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.hs-modal-backdrop.is-open').forEach(closeModal);
+        }
+      });
+
+      // Bug report client-side confirmation
+      if (bugReportForm) {
+        bugReportForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var hasInput = bugUrlInput.value.trim().length > 0 || bugNoteInput.value.trim().length > 0;
+          bugFormFeedback.classList.remove('hidden');
+          if (!hasInput) {
+            bugFormFeedback.textContent = t('bugEmptyNote');
+            return;
+          }
+          bugFormFeedback.textContent = t('bugSaved');
+          bugUrlInput.value = '';
+          bugNoteInput.value = '';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
