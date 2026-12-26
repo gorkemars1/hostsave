@@ -32,17 +32,16 @@ def read_root():
 
 @app.post("/download")
 def download_video(req: DownloadRequest):
-tmp_dir = tempfile.mkdtemp()
-outtmpl = os.path.join(tmp_dir, "%(title).80s.%(ext)s")
-ydl_opts = {
-"outtmpl": outtmpl,
-"noplaylist": True,
-"quiet": True,
-}
+    tmp_dir = tempfile.mkdtemp()
+    outtmpl = os.path.join(tmp_dir, "%(title).80s.%(ext)s")
+    ydl_opts = {
+        "outtmpl": outtmpl,
+        "noplaylist": True,
+        "quiet": True,
+    }
 
     if os.path.exists("/etc/secrets/cookies.txt"):
         ydl_opts["cookiefile"] = "/etc/secrets/cookies.txt"
-
 
     if req.format == "mp3":
         ydl_opts["format"] = "bestaudio/best"
