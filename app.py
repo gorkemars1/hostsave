@@ -35,11 +35,17 @@ def download_video(req: DownloadRequest):
     tmp_dir = tempfile.mkdtemp()
     outtmpl = os.path.join(tmp_dir, "%(title).80s.%(ext)s")
 
-    ydl_opts = {
+        ydl_opts = {
         "outtmpl": outtmpl,
         "noplaylist": True,
         "quiet": True,
+        "extractor_args": {
+            "youtube": {
+                "player_client": ["android", "ios"]
+            }
+        },
     }
+
 
     if req.format == "mp3":
         ydl_opts["format"] = "bestaudio/best"
