@@ -34,8 +34,7 @@ def read_root():
 def download_video(req: DownloadRequest):
     tmp_dir = tempfile.mkdtemp()
     outtmpl = os.path.join(tmp_dir, "%(title).80s.%(ext)s")
-
-        ydl_opts = {
+    ydl_opts = {
         "outtmpl": outtmpl,
         "noplaylist": True,
         "quiet": True,
