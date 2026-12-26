@@ -44,6 +44,8 @@ def download_video(req: DownloadRequest):
             }
         },
     }
+    if os.path.exists("/etc/secrets/cookies.txt"):
+        ydl_opts["cookiefile"] = "/etc/secrets/cookies.txt"
 
 
     if req.format == "mp3":
